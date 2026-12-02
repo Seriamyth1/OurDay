@@ -21,7 +21,7 @@ public class EventChip extends JLabel {
             putClientProperty("html.disable", Boolean.TRUE);
             setText(compactText(occurrence));
         } else if (size == Size.MEDIUM) {
-            String when = occurrence.isAllDayOnThisDay() ? (event.isMultiDay() ? Formats.timeRange(occurrence) : "All day")
+            String when = (event.isAllDay() || event.isMultiDay()) ? (event.isMultiDay() ? Formats.timeRange(occurrence) : "All day")
                 : Formats.time(event.getStartTime());
             setText("<html><b>" + escape(when) + "</b><br>" + escape(event.getTitle()) + "</html>");
         } else {

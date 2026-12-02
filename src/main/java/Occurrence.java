@@ -13,7 +13,7 @@ public final class Occurrence {
     public static final Comparator<Occurrence> CHRONOLOGICAL = Comparator
         .comparing(Occurrence::date)
         .thenComparing(o -> !o.isAllDayOnThisDay())
-        .thenComparing(o -> o.isAllDayOnThisDay() ? LocalTime.MIDNIGHT : o.event().getStartTime())
+        .thenComparing(o -> (o.isAllDayOnThisDay() || !o.isFirstDay()) ? LocalTime.MIDNIGHT : o.event().getStartTime())
         .thenComparing(o -> o.event().getTitle(), String.CASE_INSENSITIVE_ORDER);
 
     private final CalendarEvent event;
@@ -57,7 +57,11 @@ public final class Occurrence {
 
     /** True for all-day events and every day of multi-day events (shown in the "All day" area). */
     public boolean isAllDayOnThisDay() {
-        return event.isAllDay() || event.isMultiDay();
+        if (event.isAllDay()) {
+            return true;
+        }
+        //(Fix for EVT-07) First and last day go in the time grid, the days between stay up top
+        return event.isMultiDay() && !isFirstDay() && !isLastDay(); 
     }
 
     /** The moment reminders count back from: the start time, or 9:00 AM for all-day events. */

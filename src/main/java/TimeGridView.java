@@ -238,7 +238,8 @@ public class TimeGridView extends JPanel {
         } else {
             for (List<Occurrence> list : timed.values()) {
                 for (Occurrence o : list) {
-                    targetHour = Math.min(targetHour, o.event().getStartTime().getHour());
+                    int hour = o.isFirstDay() ? o.event().getStartTime().getHour() : 0;
+                    targetHour = Math.min(targetHour, hour);
                 }
             }
         }
@@ -273,8 +274,17 @@ public class TimeGridView extends JPanel {
         Slot(Occurrence occurrence) {
             this.occurrence = occurrence;
             CalendarEvent event = occurrence.event();
-            this.start = minutes(event.getStartTime());
-            int realEnd = event.getEndTime() == null ? start + DEFAULT_MINUTES : minutes(event.getEndTime());
+            boolean multiDay = event.isMultiDay();
+            //timed multi-day: first day runs from its start time to midnight, last day starts at midnight (Fix #2 for EVT-07)
+            this.start = (multiDay && !occurrence.isFirstDay()) ? 0 : minutes(event.getStartTime());
+            int realEnd;
+            if (multiDay && !occurrence.isLastDay()) {
+                realEnd = 24 * 60;
+            } else if (event.getEndTime() == null) {
+                realEnd = start + DEFAULT_MINUTES;
+            } else {
+                realEnd = minutes(event.getEndTime());
+            }
             this.end = Math.min(24 * 60, Math.max(realEnd, start + MIN_VISUAL_MINUTES));
         }
     }
@@ -531,6 +541,10 @@ public class TimeGridView extends JPanel {
                 @Override
                 public void mouseDragged(MouseEvent e) {
                     if (pressedAt == null) {
+                        return;
+                    }
+                    // multi day events can't be dragged/resized in grid
+                    if (slot.occurrence.event().isMultiDay()) {
                         return;
                     }
                     Point now = SwingUtilities.convertPoint(EventBlock.this, e.getPoint(), canvas);
