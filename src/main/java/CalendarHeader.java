@@ -34,6 +34,9 @@ public class CalendarHeader extends JPanel {
         for (ViewMode mode : ViewMode.values()) {
             JToggleButton button = new JToggleButton(mode.label());
             button.setFocusPainted(false);
+            // Fix for NAV-07
+            button.setMargin(new Insets(4, 16, 4, 16));
+            button.setPreferredSize(new Dimension(Math.max(button.getPreferredSize().width, 80), 30));
             button.setToolTipText(mode.label() + " view");
             button.addActionListener(e -> onViewChanged.accept(mode));
             group.add(button);
