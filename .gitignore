@@ -1,3 +1,18 @@
 *.class
 /bin/
 /out/
+
+# Personal calendar data (older versions saved it in the launch folder)
+ourday-events.dat
+*.dat.*.bak
+*.tmp
+
+# Maven build output
+/target/
+
+# GUI test build output and screenshots
+/gui-tests/build/
+
+# Local build and test jars
+/build/
+/lib/

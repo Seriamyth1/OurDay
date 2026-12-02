@@ -1,0 +1,52 @@
+# MOVE THIS FILE to .github/workflows/build.yml (create those folders) so GitHub runs it,
+# then delete this ci/ folder.
+#
+# Builds OurDay and runs every JUnit test on each push and pull request.
+# The finished ourday.jar can be downloaded from the run's "Artifacts" section.
+# Pushing a version tag (e.g. git tag v1.1.0 && git push --tags) also publishes
+# the jar as a GitHub Release, which is where users can download it.
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed only to publish releases for version tags
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build and run tests
+        run: mvn -B package
+
+      - name: Upload ourday.jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ourday-jar
+          path: target/ourday.jar
+
+      - name: Upload test reports (if a test failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/ourday.jar
