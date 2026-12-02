@@ -118,6 +118,16 @@ public final class SearchDialog {
             }
         });
 
+        
+        // Enter on a selected result opens it too (Fix for SRC-04)
+        results.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "openResult");
+        results.getActionMap().put("openResult", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                open.run();
+            }
+        });
+
         JButton openButton = new JButton("Open");
         openButton.addActionListener(e -> open.run());
         JButton close = new JButton("Close");
